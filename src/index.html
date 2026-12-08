@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERD-Werkstatt · Krähenfußnotation für den Unterricht</title>
+  <!-- STYLES_PLACEHOLDER -->
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Toolbar -->
+    <header class="topbar">
+      <div class="topbar-group">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">ER</span>
+          <input
+            id="diagram-title-input"
+            class="diagram-title-input"
+            type="text"
+            aria-label="Diagrammtitel"
+            value="Schulverwaltung"
+          />
+        </div>
+
+        <button type="button" class="btn btn-primary" id="btn-add-table" title="Neue Tabelle erstellen (T)">
+          + Tabelle
+        </button>
+        <button type="button" class="btn" id="btn-connect-mode" title="Krähenfuß-Verbindung per Klick erstellen (C)">
+          Verbinden
+        </button>
+        <button type="button" class="btn" id="btn-auto-layout" title="Tabellen automatisch übersichtlich anordnen">
+          Anordnen
+        </button>
+
+        <span class="toolbar-divider"></span>
+
+        <button type="button" class="btn btn-active" id="btn-toggle-samples" title="Beispieldatensätze in Tabellen ein-/ausblenden">
+          Beispieldaten
+        </button>
+        <button type="button" class="btn btn-active" id="btn-toggle-card-text" title="Kardinalitätstext wie (1,1) oder (0,n) neben Symbolen anzeigen">
+          (min,max)
+        </button>
+        <button type="button" class="btn btn-active" id="btn-toggle-legend" title="Krähenfuß-Legende ein-/ausblenden">
+          Legende
+        </button>
+      </div>
+
+      <div class="topbar-group">
+        <button type="button" class="btn btn-icon" id="btn-undo" title="Rückgängig (Strg+Z)" disabled>↶</button>
+        <button type="button" class="btn btn-icon" id="btn-redo" title="Wiederholen (Strg+Y)" disabled>↷</button>
+
+        <span class="toolbar-divider"></span>
+
+        <!-- Beispiele Dropdown -->
+        <div class="dropdown">
+          <button type="button" class="btn" data-dropdown-btn="menu-examples">Beispiele ▾</button>
+          <div class="dropdown-menu align-right" id="menu-examples" hidden>
+            <div class="dropdown-header">Unterrichtsvorlagen</div>
+            <div id="examples-menu-items"></div>
+            <div class="dropdown-sep"></div>
+            <button type="button" class="dropdown-item" id="btn-new-empty">
+              <span><strong>Leeres Diagramm</strong><small style="display:block;">Von Grund auf neu starten</small></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Import Dropdown -->
+        <div class="dropdown">
+          <button type="button" class="btn" data-dropdown-btn="menu-import">Import ▾</button>
+          <div class="dropdown-menu align-right" id="menu-import" hidden>
+            <button type="button" class="dropdown-item" id="btn-quick-import">
+              <span><strong>Text / SQL importieren…</strong><small style="display:block;">Schnellsyntax oder CREATE TABLE</small></span>
+            </button>
+            <button type="button" class="dropdown-item" id="btn-load-json">
+              <span><strong>JSON-Datei öffnen…</strong><small style="display:block;">Gespeichertes Projekt laden</small></span>
+            </button>
+          </div>
+        </div>
+        <input type="file" id="json-file-input" accept=".json,application/json" hidden />
+
+        <!-- Export Dropdown -->
+        <div class="dropdown">
+          <button type="button" class="btn" data-dropdown-btn="menu-export">Export ▾</button>
+          <div class="dropdown-menu align-right" id="menu-export" hidden>
+            <div class="dropdown-header">Grafik für Arbeitsblätter &amp; Folien</div>
+            <button type="button" class="dropdown-item" id="btn-export-png">
+              <span>PNG-Bild (hochauflösend)</span><small>.png</small>
+            </button>
+            <button type="button" class="dropdown-item" id="btn-export-svg">
+              <span>Vektor-SVG (verlustfrei)</span><small>.svg</small>
+            </button>
+            <div class="dropdown-sep"></div>
+            <div class="dropdown-header">Datenbank &amp; Projekt</div>
+            <button type="button" class="dropdown-item" id="btn-export-sql">
+              <span>SQL-Skript (CREATE + INSERT)</span><small>.sql</small>
+            </button>
+            <button type="button" class="dropdown-item" id="btn-export-json">
+              <span>Projekt speichern</span><small>.erd.json</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Theme Switcher -->
+        <div class="segmented" role="group" aria-label="Farbschema">
+          <button type="button" class="active" data-theme-choice="light" title="Heller Modus">Hell</button>
+          <button type="button" data-theme-choice="dark" title="Dunkler Modus">Dunkel</button>
+          <button type="button" data-theme-choice="beamer" title="Hoher Kontrast für Beamer und Druck">Beamer</button>
+        </div>
+
+        <button type="button" class="btn" id="btn-presentation" title="Vollbild-Präsentationsmodus (P)">Präsentieren</button>
+        <button type="button" class="btn btn-icon" id="btn-toggle-inspector" title="Seitenleiste ein-/ausklappen">◧</button>
+        <button type="button" class="btn btn-icon" id="btn-help" title="Hilfe &amp; Krähenfuß-Erklärung">?</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <section class="canvas-viewport" id="canvas-viewport">
+        <div class="connect-banner" id="connect-banner" hidden>
+          <span id="connect-banner-text">Verbinden-Modus aktiv</span>
+          <button type="button" class="btn btn-sm" id="btn-cancel-connect" style="color:#0f172a;">Abbrechen</button>
+        </div>
+
+        <div class="canvas-world" id="canvas-world">
+          <svg class="edges-svg" id="edges-svg" width="4000" height="4000"></svg>
+          <div class="tables-layer" id="tables-layer"></div>
+        </div>
+
+        <!-- Floating Popover for Selected Crow's Foot Edge -->
+        <div class="edge-popover" id="edge-popover" hidden></div>
+
+        <!-- Floating Bottom-Left Zoom Controls -->
+        <div class="canvas-hud-bottom-left">
+          <button type="button" class="btn btn-sm btn-icon" id="btn-zoom-out" title="Herauszoomen">−</button>
+          <button type="button" class="btn btn-sm" id="btn-zoom-reset" title="Auf 100 % zurücksetzen">100%</button>
+          <button type="button" class="btn btn-sm btn-icon" id="btn-zoom-in" title="Hineinzoomen">+</button>
+          <button type="button" class="btn btn-sm" id="btn-zoom-fit" title="Gesamtes Diagramm einpassen (F)">Einpassen</button>
+          <span class="canvas-status-pill" id="canvas-status-pill">0 Tabellen</span>
+        </div>
+
+        <!-- Crow's Foot Legend -->
+        <aside class="canvas-legend" id="canvas-legend"></aside>
+      </section>
+
+      <!-- Right Inspector Panel -->
+      <aside class="inspector" id="inspector-panel"></aside>
+    </main>
+  </div>
+
+  <!-- Presentation Mode Floating Bar -->
+  <div class="presentation-exit-bar" id="presentation-exit-bar" hidden>
+    <button type="button" class="btn btn-sm" id="btn-pres-samples">Beispieldaten ausblenden</button>
+    <button type="button" class="btn btn-sm btn-primary" id="btn-exit-presentation">Präsentation beenden (Esc)</button>
+  </div>
+
+  <datalist id="erd-datatype-list"></datalist>
+  <div id="modal-root"></div>
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- SCRIPTS_PLACEHOLDER -->
+</body>
+</html>

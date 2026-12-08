@@ -1,0 +1,414 @@
+{
+  "version": 1,
+  "meta": {
+    "title": "Schulverwaltung (Unterrichtsbeispiel)",
+    "theme": "light",
+    "routeStyle": "orthogonal",
+    "showSampleData": true,
+    "showCardinalityText": true,
+    "showLegend": true,
+    "sqlDialect": "mysql"
+  },
+  "viewport": {
+    "x": 40,
+    "y": 40,
+    "zoom": 0.92
+  },
+  "tables": [
+    {
+      "id": "tbl_lehrer",
+      "name": "lehrer",
+      "x": 60,
+      "y": 60,
+      "color": "#0d9488",
+      "isWeak": false,
+      "showSampleRows": true,
+      "columns": [
+        {
+          "id": "c_l_id",
+          "name": "id",
+          "type": "INT",
+          "pk": true,
+          "fk": false,
+          "nn": true,
+          "uq": true,
+          "autoInc": true
+        },
+        {
+          "id": "c_l_kuerzel",
+          "name": "kuerzel",
+          "type": "VARCHAR(10)",
+          "pk": false,
+          "fk": false,
+          "nn": true,
+          "uq": true,
+          "autoInc": false
+        },
+        {
+          "id": "c_l_name",
+          "name": "nachname",
+          "type": "VARCHAR(60)",
+          "pk": false,
+          "fk": false,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        }
+      ],
+      "sampleRows": [
+        {
+          "id": "r_l1",
+          "values": {
+            "c_l_id": "1",
+            "c_l_kuerzel": "MUE",
+            "c_l_name": "Müller"
+          }
+        },
+        {
+          "id": "r_l2",
+          "values": {
+            "c_l_id": "2",
+            "c_l_kuerzel": "SCH",
+            "c_l_name": "Schmidt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tbl_klasse",
+      "name": "klasse",
+      "x": 560,
+      "y": 60,
+      "color": "#2563eb",
+      "isWeak": false,
+      "showSampleRows": true,
+      "columns": [
+        {
+          "id": "c_k_id",
+          "name": "id",
+          "type": "INT",
+          "pk": true,
+          "fk": false,
+          "nn": true,
+          "uq": true,
+          "autoInc": true
+        },
+        {
+          "id": "c_k_bez",
+          "name": "bezeichnung",
+          "type": "VARCHAR(10)",
+          "pk": false,
+          "fk": false,
+          "nn": true,
+          "uq": true,
+          "autoInc": false
+        },
+        {
+          "id": "c_k_raum",
+          "name": "raum",
+          "type": "VARCHAR(15)",
+          "pk": false,
+          "fk": false,
+          "nn": false,
+          "uq": false,
+          "autoInc": false
+        },
+        {
+          "id": "c_k_kl",
+          "name": "klassenlehrer_id",
+          "type": "INT",
+          "pk": false,
+          "fk": true,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        }
+      ],
+      "sampleRows": [
+        {
+          "id": "r_k1",
+          "values": {
+            "c_k_id": "1",
+            "c_k_bez": "10a",
+            "c_k_raum": "R204",
+            "c_k_kl": "1"
+          }
+        },
+        {
+          "id": "r_k2",
+          "values": {
+            "c_k_id": "2",
+            "c_k_bez": "10b",
+            "c_k_raum": "R205",
+            "c_k_kl": "2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tbl_schueler",
+      "name": "schueler",
+      "x": 1080,
+      "y": 60,
+      "color": "#4f46e5",
+      "isWeak": false,
+      "showSampleRows": true,
+      "columns": [
+        {
+          "id": "c_s_id",
+          "name": "id",
+          "type": "INT",
+          "pk": true,
+          "fk": false,
+          "nn": true,
+          "uq": true,
+          "autoInc": true
+        },
+        {
+          "id": "c_s_vor",
+          "name": "vorname",
+          "type": "VARCHAR(50)",
+          "pk": false,
+          "fk": false,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        },
+        {
+          "id": "c_s_nach",
+          "name": "nachname",
+          "type": "VARCHAR(50)",
+          "pk": false,
+          "fk": false,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        },
+        {
+          "id": "c_s_klasse",
+          "name": "klasse_id",
+          "type": "INT",
+          "pk": false,
+          "fk": true,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        }
+      ],
+      "sampleRows": [
+        {
+          "id": "r_s1",
+          "values": {
+            "c_s_id": "1",
+            "c_s_vor": "Mia",
+            "c_s_nach": "Weber",
+            "c_s_klasse": "1"
+          }
+        },
+        {
+          "id": "r_s2",
+          "values": {
+            "c_s_id": "2",
+            "c_s_vor": "Noah",
+            "c_s_nach": "Klein",
+            "c_s_klasse": "1"
+          }
+        },
+        {
+          "id": "r_s3",
+          "values": {
+            "c_s_id": "3",
+            "c_s_vor": "Lea",
+            "c_s_nach": "Braun",
+            "c_s_klasse": "2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tbl_unterricht",
+      "name": "unterricht",
+      "x": 560,
+      "y": 540,
+      "color": "#7c3aed",
+      "isWeak": true,
+      "showSampleRows": true,
+      "columns": [
+        {
+          "id": "c_u_klasse",
+          "name": "klasse_id",
+          "type": "INT",
+          "pk": true,
+          "fk": true,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        },
+        {
+          "id": "c_u_fach",
+          "name": "fach_id",
+          "type": "INT",
+          "pk": true,
+          "fk": true,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        },
+        {
+          "id": "c_u_lehrer",
+          "name": "lehrer_id",
+          "type": "INT",
+          "pk": false,
+          "fk": true,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        },
+        {
+          "id": "c_u_std",
+          "name": "wochenstunden",
+          "type": "INT",
+          "pk": false,
+          "fk": false,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        }
+      ],
+      "sampleRows": [
+        {
+          "id": "r_u1",
+          "values": {
+            "c_u_klasse": "1",
+            "c_u_fach": "1",
+            "c_u_lehrer": "1",
+            "c_u_std": "3"
+          }
+        },
+        {
+          "id": "r_u2",
+          "values": {
+            "c_u_klasse": "2",
+            "c_u_fach": "2",
+            "c_u_lehrer": "2",
+            "c_u_std": "4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tbl_fach",
+      "name": "fach",
+      "x": 1080,
+      "y": 540,
+      "color": "#059669",
+      "isWeak": false,
+      "showSampleRows": true,
+      "columns": [
+        {
+          "id": "c_f_id",
+          "name": "id",
+          "type": "INT",
+          "pk": true,
+          "fk": false,
+          "nn": true,
+          "uq": true,
+          "autoInc": true
+        },
+        {
+          "id": "c_f_bez",
+          "name": "bezeichnung",
+          "type": "VARCHAR(60)",
+          "pk": false,
+          "fk": false,
+          "nn": true,
+          "uq": true,
+          "autoInc": false
+        }
+      ],
+      "sampleRows": [
+        {
+          "id": "r_f1",
+          "values": {
+            "c_f_id": "1",
+            "c_f_bez": "Informatik"
+          }
+        },
+        {
+          "id": "r_f2",
+          "values": {
+            "c_f_id": "2",
+            "c_f_bez": "Mathematik"
+          }
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel_kl",
+      "sourceTableId": "tbl_lehrer",
+      "sourceColId": "c_l_id",
+      "targetTableId": "tbl_klasse",
+      "targetColId": "c_k_kl",
+      "sourceCard": "exactly_one",
+      "targetCard": "zero_or_many",
+      "identifying": false,
+      "label": "leitet",
+      "sourceSide": "auto",
+      "targetSide": "auto"
+    },
+    {
+      "id": "rel_ks",
+      "sourceTableId": "tbl_klasse",
+      "sourceColId": "c_k_id",
+      "targetTableId": "tbl_schueler",
+      "targetColId": "c_s_klasse",
+      "sourceCard": "exactly_one",
+      "targetCard": "one_or_many",
+      "identifying": true,
+      "label": "besucht",
+      "sourceSide": "auto",
+      "targetSide": "auto"
+    },
+    {
+      "id": "rel_ku",
+      "sourceTableId": "tbl_klasse",
+      "sourceColId": "c_k_id",
+      "targetTableId": "tbl_unterricht",
+      "targetColId": "c_u_klasse",
+      "sourceCard": "exactly_one",
+      "targetCard": "zero_or_many",
+      "identifying": true,
+      "label": "hat",
+      "sourceSide": "auto",
+      "targetSide": "auto"
+    },
+    {
+      "id": "rel_fu",
+      "sourceTableId": "tbl_fach",
+      "sourceColId": "c_f_id",
+      "targetTableId": "tbl_unterricht",
+      "targetColId": "c_u_fach",
+      "sourceCard": "exactly_one",
+      "targetCard": "zero_or_many",
+      "identifying": true,
+      "label": "wird unterrichtet",
+      "sourceSide": "auto",
+      "targetSide": "auto"
+    },
+    {
+      "id": "rel_lu",
+      "sourceTableId": "tbl_lehrer",
+      "sourceColId": "c_l_id",
+      "targetTableId": "tbl_unterricht",
+      "targetColId": "c_u_lehrer",
+      "sourceCard": "exactly_one",
+      "targetCard": "zero_or_many",
+      "identifying": false,
+      "label": "erteilt",
+      "sourceSide": "auto",
+      "targetSide": "auto"
+    }
+  ]
+}

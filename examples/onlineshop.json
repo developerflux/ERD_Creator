@@ -1,0 +1,332 @@
+{
+  "version": 1,
+  "meta": {
+    "title": "Online-Shop (Kunden & Bestellungen)",
+    "theme": "light",
+    "routeStyle": "orthogonal",
+    "showSampleData": true,
+    "showCardinalityText": true,
+    "showLegend": true,
+    "sqlDialect": "mysql"
+  },
+  "viewport": {
+    "x": 40,
+    "y": 40,
+    "zoom": 0.92
+  },
+  "tables": [
+    {
+      "id": "tbl_kunde",
+      "name": "kunde",
+      "x": 60,
+      "y": 70,
+      "color": "#2563eb",
+      "isWeak": false,
+      "showSampleRows": true,
+      "columns": [
+        {
+          "id": "k_id",
+          "name": "id",
+          "type": "INT",
+          "pk": true,
+          "fk": false,
+          "nn": true,
+          "uq": true,
+          "autoInc": true
+        },
+        {
+          "id": "k_name",
+          "name": "name",
+          "type": "VARCHAR(80)",
+          "pk": false,
+          "fk": false,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        },
+        {
+          "id": "k_email",
+          "name": "email",
+          "type": "VARCHAR(120)",
+          "pk": false,
+          "fk": false,
+          "nn": true,
+          "uq": true,
+          "autoInc": false
+        },
+        {
+          "id": "k_ort",
+          "name": "ort",
+          "type": "VARCHAR(60)",
+          "pk": false,
+          "fk": false,
+          "nn": false,
+          "uq": false,
+          "autoInc": false
+        }
+      ],
+      "sampleRows": [
+        {
+          "id": "rk1",
+          "values": {
+            "k_id": "1",
+            "k_name": "Anna Berg",
+            "k_email": "anna@mail.de",
+            "k_ort": "Köln"
+          }
+        },
+        {
+          "id": "rk2",
+          "values": {
+            "k_id": "2",
+            "k_name": "Tim Wolf",
+            "k_email": "tim@mail.de",
+            "k_ort": "Berlin"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tbl_bestellung",
+      "name": "bestellung",
+      "x": 580,
+      "y": 70,
+      "color": "#0d9488",
+      "isWeak": false,
+      "showSampleRows": true,
+      "columns": [
+        {
+          "id": "b_id",
+          "name": "id",
+          "type": "INT",
+          "pk": true,
+          "fk": false,
+          "nn": true,
+          "uq": true,
+          "autoInc": true
+        },
+        {
+          "id": "b_datum",
+          "name": "bestelldatum",
+          "type": "DATE",
+          "pk": false,
+          "fk": false,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        },
+        {
+          "id": "b_status",
+          "name": "status",
+          "type": "VARCHAR(30)",
+          "pk": false,
+          "fk": false,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        },
+        {
+          "id": "b_kunde",
+          "name": "kunde_id",
+          "type": "INT",
+          "pk": false,
+          "fk": true,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        }
+      ],
+      "sampleRows": [
+        {
+          "id": "rb1",
+          "values": {
+            "b_id": "101",
+            "b_datum": "2026-11-12",
+            "b_status": "versendet",
+            "b_kunde": "1"
+          }
+        },
+        {
+          "id": "rb2",
+          "values": {
+            "b_id": "102",
+            "b_datum": "2026-11-14",
+            "b_status": "offen",
+            "b_kunde": "2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tbl_pos",
+      "name": "bestellposition",
+      "x": 1120,
+      "y": 70,
+      "color": "#d97706",
+      "isWeak": true,
+      "showSampleRows": true,
+      "columns": [
+        {
+          "id": "p_best",
+          "name": "bestellung_id",
+          "type": "INT",
+          "pk": true,
+          "fk": true,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        },
+        {
+          "id": "p_nr",
+          "name": "positionsnr",
+          "type": "INT",
+          "pk": true,
+          "fk": false,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        },
+        {
+          "id": "p_art",
+          "name": "artikel_id",
+          "type": "INT",
+          "pk": false,
+          "fk": true,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        },
+        {
+          "id": "p_menge",
+          "name": "menge",
+          "type": "INT",
+          "pk": false,
+          "fk": false,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        }
+      ],
+      "sampleRows": [
+        {
+          "id": "rp1",
+          "values": {
+            "p_best": "101",
+            "p_nr": "1",
+            "p_art": "10",
+            "p_menge": "2"
+          }
+        },
+        {
+          "id": "rp2",
+          "values": {
+            "p_best": "101",
+            "p_nr": "2",
+            "p_art": "11",
+            "p_menge": "1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tbl_artikel",
+      "name": "artikel",
+      "x": 580,
+      "y": 540,
+      "color": "#e11d48",
+      "isWeak": false,
+      "showSampleRows": true,
+      "columns": [
+        {
+          "id": "a_id",
+          "name": "id",
+          "type": "INT",
+          "pk": true,
+          "fk": false,
+          "nn": true,
+          "uq": true,
+          "autoInc": true
+        },
+        {
+          "id": "a_bez",
+          "name": "bezeichnung",
+          "type": "VARCHAR(100)",
+          "pk": false,
+          "fk": false,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        },
+        {
+          "id": "a_preis",
+          "name": "preis",
+          "type": "DECIMAL(10,2)",
+          "pk": false,
+          "fk": false,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        }
+      ],
+      "sampleRows": [
+        {
+          "id": "ra1",
+          "values": {
+            "a_id": "10",
+            "a_bez": "USB-C Kabel",
+            "a_preis": "12.99"
+          }
+        },
+        {
+          "id": "ra2",
+          "values": {
+            "a_id": "11",
+            "a_bez": "Mauspad XL",
+            "a_preis": "19.50"
+          }
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel_kb",
+      "sourceTableId": "tbl_kunde",
+      "sourceColId": "k_id",
+      "targetTableId": "tbl_bestellung",
+      "targetColId": "b_kunde",
+      "sourceCard": "exactly_one",
+      "targetCard": "zero_or_many",
+      "identifying": false,
+      "label": "gibt auf",
+      "sourceSide": "auto",
+      "targetSide": "auto"
+    },
+    {
+      "id": "rel_bp",
+      "sourceTableId": "tbl_bestellung",
+      "sourceColId": "b_id",
+      "targetTableId": "tbl_pos",
+      "targetColId": "p_best",
+      "sourceCard": "exactly_one",
+      "targetCard": "one_or_many",
+      "identifying": true,
+      "label": "enthält",
+      "sourceSide": "auto",
+      "targetSide": "auto"
+    },
+    {
+      "id": "rel_ap",
+      "sourceTableId": "tbl_artikel",
+      "sourceColId": "a_id",
+      "targetTableId": "tbl_pos",
+      "targetColId": "p_art",
+      "sourceCard": "exactly_one",
+      "targetCard": "zero_or_many",
+      "identifying": false,
+      "label": "steht in",
+      "sourceSide": "auto",
+      "targetSide": "auto"
+    }
+  ]
+}

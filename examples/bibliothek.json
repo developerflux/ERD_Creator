@@ -1,0 +1,351 @@
+{
+  "version": 1,
+  "meta": {
+    "title": "Schulbibliothek (Ausleihsystem)",
+    "theme": "light",
+    "routeStyle": "orthogonal",
+    "showSampleData": true,
+    "showCardinalityText": true,
+    "showLegend": true,
+    "sqlDialect": "mysql"
+  },
+  "viewport": {
+    "x": 40,
+    "y": 40,
+    "zoom": 0.9
+  },
+  "tables": [
+    {
+      "id": "tbl_autor",
+      "name": "autor",
+      "x": 60,
+      "y": 70,
+      "color": "#059669",
+      "isWeak": false,
+      "showSampleRows": true,
+      "columns": [
+        {
+          "id": "au_id",
+          "name": "id",
+          "type": "INT",
+          "pk": true,
+          "fk": false,
+          "nn": true,
+          "uq": true,
+          "autoInc": true
+        },
+        {
+          "id": "au_name",
+          "name": "name",
+          "type": "VARCHAR(80)",
+          "pk": false,
+          "fk": false,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        }
+      ],
+      "sampleRows": [
+        {
+          "id": "rau1",
+          "values": {
+            "au_id": "1",
+            "au_name": "Cornelia Funke"
+          }
+        },
+        {
+          "id": "rau2",
+          "values": {
+            "au_id": "2",
+            "au_name": "Marc-Uwe Kling"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tbl_buch",
+      "name": "buch",
+      "x": 560,
+      "y": 70,
+      "color": "#2563eb",
+      "isWeak": false,
+      "showSampleRows": true,
+      "columns": [
+        {
+          "id": "bu_isbn",
+          "name": "isbn",
+          "type": "VARCHAR(20)",
+          "pk": true,
+          "fk": false,
+          "nn": true,
+          "uq": true,
+          "autoInc": false
+        },
+        {
+          "id": "bu_titel",
+          "name": "titel",
+          "type": "VARCHAR(120)",
+          "pk": false,
+          "fk": false,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        },
+        {
+          "id": "bu_autor",
+          "name": "autor_id",
+          "type": "INT",
+          "pk": false,
+          "fk": true,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        }
+      ],
+      "sampleRows": [
+        {
+          "id": "rbu1",
+          "values": {
+            "bu_isbn": "978-3791504650",
+            "bu_titel": "Tintenherz",
+            "bu_autor": "1"
+          }
+        },
+        {
+          "id": "rbu2",
+          "values": {
+            "bu_isbn": "978-3548377056",
+            "bu_titel": "QualityLand",
+            "bu_autor": "2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tbl_exemplar",
+      "name": "exemplar",
+      "x": 1080,
+      "y": 70,
+      "color": "#0d9488",
+      "isWeak": false,
+      "showSampleRows": true,
+      "columns": [
+        {
+          "id": "ex_id",
+          "name": "id",
+          "type": "INT",
+          "pk": true,
+          "fk": false,
+          "nn": true,
+          "uq": true,
+          "autoInc": true
+        },
+        {
+          "id": "ex_sig",
+          "name": "signatur",
+          "type": "VARCHAR(20)",
+          "pk": false,
+          "fk": false,
+          "nn": true,
+          "uq": true,
+          "autoInc": false
+        },
+        {
+          "id": "ex_isbn",
+          "name": "buch_isbn",
+          "type": "VARCHAR(20)",
+          "pk": false,
+          "fk": true,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        }
+      ],
+      "sampleRows": [
+        {
+          "id": "rex1",
+          "values": {
+            "ex_id": "501",
+            "ex_sig": "ROM-12",
+            "ex_isbn": "978-3791504650"
+          }
+        },
+        {
+          "id": "rex2",
+          "values": {
+            "ex_id": "502",
+            "ex_sig": "SCI-04",
+            "ex_isbn": "978-3548377056"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tbl_mitglied",
+      "name": "mitglied",
+      "x": 560,
+      "y": 540,
+      "color": "#4f46e5",
+      "isWeak": false,
+      "showSampleRows": true,
+      "columns": [
+        {
+          "id": "mi_id",
+          "name": "id",
+          "type": "INT",
+          "pk": true,
+          "fk": false,
+          "nn": true,
+          "uq": true,
+          "autoInc": true
+        },
+        {
+          "id": "mi_name",
+          "name": "name",
+          "type": "VARCHAR(80)",
+          "pk": false,
+          "fk": false,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        },
+        {
+          "id": "mi_klasse",
+          "name": "klasse",
+          "type": "VARCHAR(10)",
+          "pk": false,
+          "fk": false,
+          "nn": false,
+          "uq": false,
+          "autoInc": false
+        }
+      ],
+      "sampleRows": [
+        {
+          "id": "rmi1",
+          "values": {
+            "mi_id": "10",
+            "mi_name": "Jonas Graf",
+            "mi_klasse": "9c"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tbl_ausleihe",
+      "name": "ausleihe",
+      "x": 1080,
+      "y": 540,
+      "color": "#7c3aed",
+      "isWeak": false,
+      "showSampleRows": true,
+      "columns": [
+        {
+          "id": "al_id",
+          "name": "id",
+          "type": "INT",
+          "pk": true,
+          "fk": false,
+          "nn": true,
+          "uq": true,
+          "autoInc": true
+        },
+        {
+          "id": "al_mi",
+          "name": "mitglied_id",
+          "type": "INT",
+          "pk": false,
+          "fk": true,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        },
+        {
+          "id": "al_ex",
+          "name": "exemplar_id",
+          "type": "INT",
+          "pk": false,
+          "fk": true,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        },
+        {
+          "id": "al_bis",
+          "name": "rueckgabe_bis",
+          "type": "DATE",
+          "pk": false,
+          "fk": false,
+          "nn": true,
+          "uq": false,
+          "autoInc": false
+        }
+      ],
+      "sampleRows": [
+        {
+          "id": "ral1",
+          "values": {
+            "al_id": "1",
+            "al_mi": "10",
+            "al_ex": "501",
+            "al_bis": "2026-12-20"
+          }
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel_ab",
+      "sourceTableId": "tbl_autor",
+      "sourceColId": "au_id",
+      "targetTableId": "tbl_buch",
+      "targetColId": "bu_autor",
+      "sourceCard": "exactly_one",
+      "targetCard": "one_or_many",
+      "identifying": false,
+      "label": "schreibt",
+      "sourceSide": "auto",
+      "targetSide": "auto"
+    },
+    {
+      "id": "rel_be",
+      "sourceTableId": "tbl_buch",
+      "sourceColId": "bu_isbn",
+      "targetTableId": "tbl_exemplar",
+      "targetColId": "ex_isbn",
+      "sourceCard": "exactly_one",
+      "targetCard": "zero_or_many",
+      "identifying": true,
+      "label": "existiert als",
+      "sourceSide": "auto",
+      "targetSide": "auto"
+    },
+    {
+      "id": "rel_ma",
+      "sourceTableId": "tbl_mitglied",
+      "sourceColId": "mi_id",
+      "targetTableId": "tbl_ausleihe",
+      "targetColId": "al_mi",
+      "sourceCard": "exactly_one",
+      "targetCard": "zero_or_many",
+      "identifying": false,
+      "label": "leiht aus",
+      "sourceSide": "auto",
+      "targetSide": "auto"
+    },
+    {
+      "id": "rel_ea",
+      "sourceTableId": "tbl_exemplar",
+      "sourceColId": "ex_id",
+      "targetTableId": "tbl_ausleihe",
+      "targetColId": "al_ex",
+      "sourceCard": "exactly_one",
+      "targetCard": "zero_or_many",
+      "identifying": false,
+      "label": "wird verliehen",
+      "sourceSide": "auto",
+      "targetSide": "auto"
+    }
+  ]
+}

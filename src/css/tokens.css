@@ -1,0 +1,215 @@
+/* Design tokens and themes: Light (default), Dark, and Beamer High-Contrast */
+
+:root,
+[data-theme="light"] {
+  --bg-app: #f1f5f9;
+  --bg-canvas: #f8fafc;
+  --bg-grid: #cbd5e1;
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #f8fafc;
+  --bg-hover: #f1f5f9;
+  --bg-active: #e0f2fe;
+  --bg-input: #ffffff;
+  --bg-pill: #e2e8f0;
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-inverse: #ffffff;
+
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --border-table: #cbd5e1;
+  --border-focus: #2563eb;
+
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: #dbeafe;
+  --accent-text: #1e40af;
+
+  --pk-bg: #fef3c7;
+  --pk-border: #f59e0b;
+  --pk-text: #92400e;
+
+  --fk-bg: #dbeafe;
+  --fk-border: #3b82f6;
+  --fk-text: #1e40af;
+
+  --uq-bg: #ede9fe;
+  --uq-text: #5b21b6;
+
+  --nn-bg: #f1f5f9;
+  --nn-text: #334155;
+
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+  --success: #16a34a;
+  --success-soft: #dcfce7;
+  --warning: #d97706;
+  --warning-soft: #fef3c7;
+
+  --edge-stroke: #334155;
+  --edge-hover: #2563eb;
+  --edge-selected: #2563eb;
+  --edge-label-bg: #ffffff;
+  --edge-label-border: #cbd5e1;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.14);
+
+  --table-radius: 10px;
+  --table-border-width: 1.5px;
+  --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+  --font-mono: "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace;
+}
+
+[data-theme="dark"] {
+  --bg-app: #0b1120;
+  --bg-canvas: #0f172a;
+  --bg-grid: #1e293b;
+  --bg-surface: #1e293b;
+  --bg-surface-alt: #162032;
+  --bg-hover: #263349;
+  --bg-active: #1e3a5f;
+  --bg-input: #0f172a;
+  --bg-pill: #334155;
+
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-inverse: #0f172a;
+
+  --border-subtle: #334155;
+  --border-strong: #475569;
+  --border-table: #3b4b63;
+  --border-focus: #60a5fa;
+
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-soft: #1e3a8a;
+  --accent-text: #bfdbfe;
+
+  --pk-bg: #451a03;
+  --pk-border: #d97706;
+  --pk-text: #fde68a;
+
+  --fk-bg: #172554;
+  --fk-border: #3b82f6;
+  --fk-text: #93c5fd;
+
+  --uq-bg: #2e1065;
+  --uq-text: #ddd6fe;
+
+  --nn-bg: #334155;
+  --nn-text: #e2e8f0;
+
+  --danger: #f87171;
+  --danger-soft: #450a0a;
+  --success: #4ade80;
+  --success-soft: #052e16;
+  --warning: #fbbf24;
+  --warning-soft: #451a03;
+
+  --edge-stroke: #94a3b8;
+  --edge-hover: #60a5fa;
+  --edge-selected: #60a5fa;
+  --edge-label-bg: #1e293b;
+  --edge-label-border: #475569;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="beamer"] {
+  --bg-app: #ffffff;
+  --bg-canvas: #ffffff;
+  --bg-grid: #d4d4d8;
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #f4f4f5;
+  --bg-hover: #e4e4e7;
+  --bg-active: #dbeafe;
+  --bg-input: #ffffff;
+  --bg-pill: #e4e4e7;
+
+  --text-primary: #000000;
+  --text-secondary: #18181b;
+  --text-muted: #3f3f46;
+  --text-inverse: #ffffff;
+
+  --border-subtle: #a1a1aa;
+  --border-strong: #18181b;
+  --border-table: #000000;
+  --border-focus: #1d4ed8;
+
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #dbeafe;
+  --accent-text: #1e3a8a;
+
+  --pk-bg: #fef08a;
+  --pk-border: #a16207;
+  --pk-text: #422006;
+
+  --fk-bg: #bfdbfe;
+  --fk-border: #1d4ed8;
+  --fk-text: #1e3a8a;
+
+  --uq-bg: #e9d5ff;
+  --uq-text: #4c1d95;
+
+  --nn-bg: #e4e4e7;
+  --nn-text: #000000;
+
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  --success: #15803d;
+  --success-soft: #dcfce7;
+  --warning: #b45309;
+  --warning-soft: #fef3c7;
+
+  --edge-stroke: #000000;
+  --edge-hover: #1d4ed8;
+  --edge-selected: #1d4ed8;
+  --edge-label-bg: #ffffff;
+  --edge-label-border: #000000;
+
+  --shadow-sm: none;
+  --shadow-md: 0 3px 0 #000000;
+  --shadow-lg: 0 6px 0 #000000;
+
+  --table-radius: 6px;
+  --table-border-width: 2.2px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--text-primary);
+  background: var(--bg-app);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
