@@ -1,6 +1,6 @@
 # ERD-Werkstatt (Krähenfußnotation für den Unterricht)
 
-Eine eigenständige, **100 % offline lauffähige Einzel-HTML-Anwendung** zum Erstellen, Präsentieren und Exportieren von Entity-Relationship-Diagrammen (ERD) in **Krähenfußnotation (Martin-Notation)** – speziell optimiert für den Informatik- und Datenbankunterricht.
+Eine eigenständige, **100 % offline lauffähige Einzel-HTML-Anwendung** zum Erstellen, Präsentieren und Exportieren von Entity-Relationship-Diagrammen (ERD) in **Krähenfußnotation (Martin-Notation)**, speziell optimiert für den Informatik- und Datenbankunterricht.
 
 ## Online nutzen
 
