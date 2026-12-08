@@ -666,6 +666,58 @@ body.presentation-mode .inspector {
   box-shadow: var(--shadow-lg);
 }
 
+/* kompaktere werkzeugleiste, damit sie auf laptops mit 1280 bis 1536 px in eine zeile passt */
+@media (max-width: 1560px) {
+    .topbar {
+        gap: 6px;
+        padding: 6px 8px;
+    }
+
+    .topbar-group {
+        gap: 4px;
+    }
+
+    .diagram-title-input {
+        width: 150px;
+    }
+
+    .topbar .btn {
+        padding: 6px 8px;
+    }
+
+    .topbar .btn-icon {
+        padding: 6px 7px;
+    }
+
+    .segmented button {
+        padding: 4px 7px;
+    }
+}
+
+@media (max-width: 1380px) {
+    .diagram-title-input {
+        width: 110px;
+    }
+
+    .topbar .btn {
+        padding: 5px 6px;
+        font-size: 12px;
+    }
+
+    .brand {
+        padding-right: 4px;
+    }
+
+    .toolbar-divider {
+        margin: 0;
+    }
+
+    .segmented button {
+        padding: 4px 5px;
+        font-size: 11.5px;
+    }
+}
+
 @media (max-width: 780px) {
   /* auf schmalen bildschirmen liegt die leiste über der zeichenfläche, ziehen ergibt dort keinen sinn */
   .inspector-resizer {

@@ -17,6 +17,10 @@ export function renderTableCardsLayer(layerEl, state, uiContext) {
     card.dataset.tableId = table.id;
     card.style.left = `${table.x}px`;
     card.style.top = `${table.y}px`;
+    if (Number.isFinite(table.width)) {
+      card.style.width = `${table.width}px`;
+      card.classList.add('feste-breite');
+    }
 
     // Header
     const header = document.createElement('div');
@@ -284,6 +288,26 @@ export function renderTableCardsLayer(layerEl, state, uiContext) {
 
     footer.append(footerAddCol, footerDataBtn);
     card.appendChild(footer);
+
+    // griff unten rechts statt am ganzen rand, damit die verbindungspunkte rechts frei bleiben
+    const breitenGriff = document.createElement('div');
+    breitenGriff.className = 'tabellen-breiten-griff';
+    breitenGriff.title = 'Ziehen ändert die Breite, Doppelklick setzt sie zurück';
+    breitenGriff.addEventListener('mousedown', (ereignis) =>
+    {
+        if (ereignis.button !== 0) return;
+
+        ereignis.stopPropagation();
+        ereignis.preventDefault();
+        // detail zählt die klicks, so klappt der doppelklick auch wenn die karte dazwischen neu gezeichnet wird
+        if (ereignis.detail >= 2)
+        {
+            uiContext.onTabellenBreiteZuruecksetzen(table.id);
+            return;
+        }
+        uiContext.onTabellenBreiteZiehenStarten(table.id, ereignis);
+    });
+    card.appendChild(breitenGriff);
 
     layerEl.appendChild(card);
   }

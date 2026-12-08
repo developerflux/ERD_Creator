@@ -12,8 +12,10 @@ export function estimateTableSize(table, showSampleData) {
     showSampleData && table.showSampleRows
       ? 68 + Math.max(1, table.sampleRows.length) * 26
       : 0;
+  let tabellenBreite = DEFAULT_TABLE_WIDTH;
+  if (Number.isFinite(table.width)) tabellenBreite = Math.max(DEFAULT_TABLE_WIDTH, table.width);
   return {
-    width: DEFAULT_TABLE_WIDTH,
+    width: tabellenBreite,
     height:
       TABLE_HEADER_HEIGHT +
       Math.max(1, table.columns.length) * COLUMN_ROW_HEIGHT +

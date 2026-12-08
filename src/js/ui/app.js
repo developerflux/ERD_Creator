@@ -1,7 +1,7 @@
 // Main Application Controller: State store, Pan/Zoom, Drag-and-Drop, Exports, Shortcuts
 
 import { autoLayoutTables } from '../core/auto-layout.js';
-import { DATA_TYPE_PRESETS } from '../core/constants.js';
+import { DATA_TYPE_PRESETS, TABELLEN_HOECHST_BREITE, TABELLEN_MINDEST_BREITE } from '../core/constants.js';
 import {
   addSampleRow,
   createColumn,
@@ -31,6 +31,7 @@ import {
   renderLegendOverlay,
 } from './canvas.js';
 import { renderInspector } from './inspector.js';
+import { LegendeGroesseAendern } from './LegendeGroesseAendern.js';
 import { SeitenleisteGroesseAendern } from './SeitenleisteGroesseAendern.js';
 import { openHelpModal, openQuickImportModal } from './modals.js';
 import { renderTableCardsLayer } from './table-card.js';
@@ -111,6 +112,8 @@ export function initErdApp() {
 
   // seitenleiste per ziehgriff in der breite veränderbar machen
   new SeitenleisteGroesseAendern(document.getElementById('inspector-resizer'), els.inspector);
+  // legende per eckgriff vergrößern oder verkleinern
+  new LegendeGroesseAendern(els.legendOverlay);
 
   // Populate built-in classroom examples menu
   if (els.examplesMenu) {
@@ -420,6 +423,8 @@ export function initErdApp() {
       renderEdgesOnly();
     },
     onStartTableDrag,
+    onTabellenBreiteZiehenStarten: tabellenBreiteZiehenStarten,
+    onTabellenBreiteZuruecksetzen: tabellenBreiteZuruecksetzen,
     onStartPortDrag,
     onFinishPortDrag,
     onPortClick,
@@ -487,6 +492,74 @@ export function initErdApp() {
       moved: false,
     };
     renderAll();
+  }
+
+  // tabellenbreite ändern, läuft wie das verschieben über dragState und die fenster-mausereignisse
+  function tabellenBreiteZiehenStarten(tabellenId, ereignis)
+  {
+      const tabelle = findTable(state, tabellenId);
+      if (!tabelle) return;
+      const karte = els.tablesLayer.querySelector(`[data-table-id="${tabellenId}"]`);
+      if (!karte) return;
+
+      dragState = {
+          type: 'tabellenBreite',
+          tableId: tabellenId,
+          snapshot: deepClone(state),
+          startClientX: ereignis.clientX,
+          origWidth: karte.offsetWidth,
+          moved: false,
+      };
+
+      // nur bei geänderter auswahl neu zeichnen, sonst würde der griff unter der maus ersetzt
+      if (uiState.selectedTableId === tabellenId && uiState.selectedRelationId === null) return;
+      uiState.selectedTableId = tabellenId;
+      uiState.selectedRelationId = null;
+      renderAll();
+  }
+
+  function tabellenBreiteZiehenBewegen(ereignis)
+  {
+      const tabelle = findTable(state, dragState.tableId);
+      if (!tabelle) return;
+
+      const verschiebung = (ereignis.clientX - dragState.startClientX) / state.viewport.zoom;
+      if (Math.abs(verschiebung) > 2) dragState.moved = true;
+      if (!dragState.moved) return;
+
+      // auf das 8er-raster wie beim verschieben, damit kanten sauber ausgerichtet bleiben
+      const gerasterteBreite = Math.round((dragState.origWidth + verschiebung) / 8) * 8;
+      tabelle.width = Math.min(TABELLEN_HOECHST_BREITE, Math.max(TABELLEN_MINDEST_BREITE, gerasterteBreite));
+
+      const karte = els.tablesLayer.querySelector(`[data-table-id="${tabelle.id}"]`);
+      if (karte)
+      {
+          karte.style.width = `${tabelle.width}px`;
+          karte.classList.add('feste-breite');
+      }
+      renderEdgesOnly();
+  }
+
+  function tabellenBreiteZiehenBeenden()
+  {
+      if (dragState.moved)
+      {
+          history.push(dragState.snapshot);
+          saveToStorage();
+          updateToolbarStates();
+      }
+      dragState = null;
+  }
+
+  function tabellenBreiteZuruecksetzen(tabellenId)
+  {
+      const tabelle = findTable(state, tabellenId);
+      if (!tabelle || !Number.isFinite(tabelle.width)) return;
+
+      commitChange(() =>
+      {
+          tabelle.width = null;
+      });
   }
 
   // Port Dragging for Crow's Foot Connections
@@ -627,6 +700,8 @@ export function initErdApp() {
       renderEdgesOnly();
     } else if (dragState.type === 'port') {
       renderDraftEdge(els.edgesSvg, dragState.startWorld, screenToWorld(e.clientX, e.clientY));
+    } else if (dragState.type === 'tabellenBreite') {
+      tabellenBreiteZiehenBewegen(e);
     }
   });
 
@@ -643,6 +718,8 @@ export function initErdApp() {
         updateToolbarStates();
       }
       dragState = null;
+    } else if (dragState.type === 'tabellenBreite') {
+      tabellenBreiteZiehenBeenden();
     } else if (dragState.type === 'port') {
       const targetRow = document.elementFromPoint(e.clientX, e.clientY)?.closest('.column-row');
       const targetCard = targetRow?.closest('.table-card');

@@ -312,6 +312,7 @@ export function renderLegendOverlay(legendEl, state) {
   }
   legendEl.hidden = false;
   legendEl.innerHTML = `
+    <div class="legende-groesse-griff" title="Ziehen ändert die Größe, Doppelklick setzt sie zurück"></div>
     <div class="canvas-legend-title">
       <span>Krähenfußnotation</span>
       <span style="font-weight:500;color:var(--text-muted);">(min, max)</span>

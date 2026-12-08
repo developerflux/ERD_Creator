@@ -101,6 +101,8 @@ export function normalizeDiagram(raw) {
         color: String(tbl.color || TABLE_COLORS[idx % TABLE_COLORS.length].hex),
         isWeak: Boolean(tbl.isWeak),
         showSampleRows: tbl.showSampleRows !== false,
+        // null bedeutet automatische breite nach inhalt
+        width: Number.isFinite(tbl.width) ? tbl.width : null,
         columns,
         sampleRows,
       };

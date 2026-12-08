@@ -891,6 +891,58 @@ body.presentation-mode .inspector {
   box-shadow: var(--shadow-lg);
 }
 
+/* kompaktere werkzeugleiste, damit sie auf laptops mit 1280 bis 1536 px in eine zeile passt */
+@media (max-width: 1560px) {
+    .topbar {
+        gap: 6px;
+        padding: 6px 8px;
+    }
+
+    .topbar-group {
+        gap: 4px;
+    }
+
+    .diagram-title-input {
+        width: 150px;
+    }
+
+    .topbar .btn {
+        padding: 6px 8px;
+    }
+
+    .topbar .btn-icon {
+        padding: 6px 7px;
+    }
+
+    .segmented button {
+        padding: 4px 7px;
+    }
+}
+
+@media (max-width: 1380px) {
+    .diagram-title-input {
+        width: 110px;
+    }
+
+    .topbar .btn {
+        padding: 5px 6px;
+        font-size: 12px;
+    }
+
+    .brand {
+        padding-right: 4px;
+    }
+
+    .toolbar-divider {
+        margin: 0;
+    }
+
+    .segmented button {
+        padding: 4px 5px;
+        font-size: 11.5px;
+    }
+}
+
 @media (max-width: 780px) {
   /* auf schmalen bildschirmen liegt die leiste über der zeichenfläche, ziehen ergibt dort keinen sinn */
   .inspector-resizer {
@@ -1054,6 +1106,36 @@ body.presentation-mode .inspector {
   display: flex;
   flex-direction: column;
   transition: box-shadow 0.14s, border-color 0.14s;
+}
+
+/* per ziehgriff eingestellte breite, die obergrenze aus .table-card gilt dann nicht mehr */
+.table-card.feste-breite {
+    max-width: none;
+}
+
+/* griff unten rechts zum ändern der tabellenbreite */
+.tabellen-breiten-griff {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 16px;
+    height: 16px;
+    cursor: ew-resize;
+    z-index: 3;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+    /* zwei schräge striche als typisches größen-symbol */
+    background: linear-gradient(135deg, transparent 45%, var(--text-muted) 45%, var(--text-muted) 52%, transparent 52%, transparent 68%, var(--text-muted) 68%, var(--text-muted) 75%, transparent 75%);
+    border-bottom-right-radius: var(--table-radius);
+}
+
+.table-card:hover .tabellen-breiten-griff,
+.table-card.selected .tabellen-breiten-griff {
+    opacity: 1;
+}
+
+body.presentation-mode .tabellen-breiten-griff {
+    display: none;
 }
 
 .table-card.weak-entity {
@@ -1560,6 +1642,35 @@ body.presentation-mode .table-footer-bar {
   box-shadow: var(--shadow-md);
   padding: 10px 12px;
   min-width: 235px;
+  /* skalierung kommt vom eckgriff, unten rechts bleibt dabei fest */
+  transform: scale(var(--legende-skalierung, 1));
+  transform-origin: bottom right;
+}
+
+/* griff oben links an der legende */
+.legende-groesse-griff {
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    width: 14px;
+    height: 14px;
+    cursor: nwse-resize;
+    border-top: 3px solid var(--accent);
+    border-left: 3px solid var(--accent);
+    border-top-left-radius: 10px;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+    touch-action: none;
+}
+
+.canvas-legend:hover .legende-groesse-griff,
+body.legende-wird-gezogen .legende-groesse-griff {
+    opacity: 1;
+}
+
+body.legende-wird-gezogen {
+    cursor: nwse-resize;
+    user-select: none;
 }
 
 .canvas-legend-title {
@@ -1880,6 +1991,9 @@ const RELATION_PRESETS = [
   },
 ];
 const DEFAULT_TABLE_WIDTH = 340;
+// grenzen für die per ziehgriff eingestellte tabellenbreite
+const TABELLEN_MINDEST_BREITE = 300;
+const TABELLEN_HOECHST_BREITE = 800;
 const TABLE_HEADER_HEIGHT = 42;
 const COLUMN_ROW_HEIGHT = 34;
 const TABLE_FOOTER_HEIGHT = 34;
@@ -1982,6 +2096,8 @@ function normalizeDiagram(raw) {
         color: String(tbl.color || TABLE_COLORS[idx % TABLE_COLORS.length].hex),
         isWeak: Boolean(tbl.isWeak),
         showSampleRows: tbl.showSampleRows !== false,
+        // null bedeutet automatische breite nach inhalt
+        width: Number.isFinite(tbl.width) ? tbl.width : null,
         columns,
         sampleRows,
       };
@@ -3017,8 +3133,10 @@ function estimateTableSize(table, showSampleData) {
     showSampleData && table.showSampleRows
       ? 68 + Math.max(1, table.sampleRows.length) * 26
       : 0;
+  let tabellenBreite = DEFAULT_TABLE_WIDTH;
+  if (Number.isFinite(table.width)) tabellenBreite = Math.max(DEFAULT_TABLE_WIDTH, table.width);
   return {
-    width: DEFAULT_TABLE_WIDTH,
+    width: tabellenBreite,
     height:
       TABLE_HEADER_HEIGHT +
       Math.max(1, table.columns.length) * COLUMN_ROW_HEIGHT +
@@ -4520,6 +4638,10 @@ function renderTableCardsLayer(layerEl, state, uiContext) {
     card.dataset.tableId = table.id;
     card.style.left = `${table.x}px`;
     card.style.top = `${table.y}px`;
+    if (Number.isFinite(table.width)) {
+      card.style.width = `${table.width}px`;
+      card.classList.add('feste-breite');
+    }
 
     // Header
     const header = document.createElement('div');
@@ -4787,6 +4909,26 @@ function renderTableCardsLayer(layerEl, state, uiContext) {
 
     footer.append(footerAddCol, footerDataBtn);
     card.appendChild(footer);
+
+    // griff unten rechts statt am ganzen rand, damit die verbindungspunkte rechts frei bleiben
+    const breitenGriff = document.createElement('div');
+    breitenGriff.className = 'tabellen-breiten-griff';
+    breitenGriff.title = 'Ziehen ändert die Breite, Doppelklick setzt sie zurück';
+    breitenGriff.addEventListener('mousedown', (ereignis) =>
+    {
+        if (ereignis.button !== 0) return;
+
+        ereignis.stopPropagation();
+        ereignis.preventDefault();
+        // detail zählt die klicks, so klappt der doppelklick auch wenn die karte dazwischen neu gezeichnet wird
+        if (ereignis.detail >= 2)
+        {
+            uiContext.onTabellenBreiteZuruecksetzen(table.id);
+            return;
+        }
+        uiContext.onTabellenBreiteZiehenStarten(table.id, ereignis);
+    });
+    card.appendChild(breitenGriff);
 
     layerEl.appendChild(card);
   }
@@ -5922,6 +6064,7 @@ function renderLegendOverlay(legendEl, state) {
   }
   legendEl.hidden = false;
   legendEl.innerHTML = `
+    <div class="legende-groesse-griff" title="Ziehen ändert die Größe, Doppelklick setzt sie zurück"></div>
     <div class="canvas-legend-title">
       <span>Krähenfußnotation</span>
       <span style="font-weight:500;color:var(--text-muted);">(min, max)</span>
@@ -6110,10 +6253,146 @@ function openHelpModal(modalRoot) {
   });
 }
 
+// --- js/ui/ZiehgriffBasis.js ---
+// gemeinsame grundlage für ziehgriffe, die eine größe per maus ändern und den wert im browser speichern
+// abgeleitete klassen legen fest, was beim ziehen und beim zurücksetzen passiert
+class ZiehgriffBasis
+{
+    // #region Eigenschaften
+    griffElement = null;
+    speicherSchluessel = '';
+    ziehKlasse = '';
+    ziehtGerade = false;
+    letzterDruckAufGriff = false;
+    // #endregion
+
+    // #region Assessoren/Modifikatoren
+    // #endregion
+
+    // #region Konstruktoren
+    constructor(griffElement, speicherSchluessel, ziehKlasse)
+    {
+        if (new.target === ZiehgriffBasis) throw new Error('ZiehgriffBasis ist abstrakt und kann nicht direkt erzeugt werden!');
+
+        this.griffElement = griffElement;
+        this.speicherSchluessel = speicherSchluessel;
+        this.ziehKlasse = ziehKlasse;
+        if (!griffElement) return;
+
+        this.griffElement.addEventListener('pointerdown', (ereignis) => this.zeigerGedrueckt(ereignis));
+        this.griffElement.addEventListener('pointermove', (ereignis) => this.zeigerBewegt(ereignis));
+        // wird nach pointerup und pointercancel ausgelöst, deckt also beide enden ab
+        this.griffElement.addEventListener('lostpointercapture', () => this.zeigerLosgelassen());
+        this.griffElement.addEventListener('dblclick', (ereignis) => this.doppelklickVerarbeiten(ereignis));
+    }
+    // #endregion
+
+    // #region Methoden
+    // überschreibbar, wenn nur ein teil des elements als griff zählt
+    zielPruefen(ereignis)
+    {
+        return true;
+    }
+
+    ziehenBeginnen(ereignis)
+    {
+        throw new Error('ziehenBeginnen muss in der abgeleiteten Klasse überschrieben werden!');
+    }
+
+    ziehenAnwenden(ereignis)
+    {
+        throw new Error('ziehenAnwenden muss in der abgeleiteten Klasse überschrieben werden!');
+    }
+
+    zuruecksetzen()
+    {
+        throw new Error('zuruecksetzen muss in der abgeleiteten Klasse überschrieben werden!');
+    }
+
+    wertHolen()
+    {
+        throw new Error('wertHolen muss in der abgeleiteten Klasse überschrieben werden!');
+    }
+
+    zeigerGedrueckt(ereignis)
+    {
+        // merken, weil der doppelklick wegen pointer capture am element landet und nicht am griff
+        this.letzterDruckAufGriff = ereignis.button === 0 && this.zielPruefen(ereignis);
+        if (!this.letzterDruckAufGriff) return;
+
+        // verhindert textauswahl und die mousedown-ereignisse, die sonst das verschieben der zeichenfläche starten
+        ereignis.preventDefault();
+        ereignis.stopPropagation();
+        this.ziehtGerade = true;
+        this.ziehenBeginnen(ereignis);
+        this.griffElement.setPointerCapture(ereignis.pointerId);
+        document.body.classList.add(this.ziehKlasse);
+    }
+
+    zeigerBewegt(ereignis)
+    {
+        if (!this.ziehtGerade) return;
+
+        this.ziehenAnwenden(ereignis);
+    }
+
+    zeigerLosgelassen()
+    {
+        if (!this.ziehtGerade) return;
+
+        this.ziehtGerade = false;
+        document.body.classList.remove(this.ziehKlasse);
+        this.wertSpeichern();
+    }
+
+    doppelklickVerarbeiten(ereignis)
+    {
+        if (!this.letzterDruckAufGriff) return;
+
+        ereignis.stopPropagation();
+        this.zuruecksetzen();
+        this.wertSpeichern();
+    }
+
+    wertLaden()
+    {
+        let gespeicherterWert = null;
+        try
+        {
+            gespeicherterWert = localStorage.getItem(this.speicherSchluessel);
+        }
+        catch (fehler)
+        {
+            console.warn(`Gespeicherter Wert "${this.speicherSchluessel}" konnte nicht geladen werden: ${fehler.message}!`);
+            return null;
+        }
+
+        if (gespeicherterWert === null) return null;
+
+        const gelesenerWert = Number.parseFloat(gespeicherterWert);
+        if (!Number.isFinite(gelesenerWert)) return null;
+
+        return gelesenerWert;
+    }
+
+    wertSpeichern()
+    {
+        try
+        {
+            localStorage.setItem(this.speicherSchluessel, String(this.wertHolen()));
+        }
+        catch (fehler)
+        {
+            console.warn(`Wert "${this.speicherSchluessel}" konnte nicht gespeichert werden: ${fehler.message}!`);
+        }
+    }
+    // #endregion
+}
+
 // --- js/ui/SeitenleisteGroesseAendern.js ---
 // macht die rechte seitenleiste per ziehgriff in der breite veränderbar und merkt sich die breite im browser
 // doppelklick auf den ziehgriff setzt die standardbreite zurück
-class SeitenleisteGroesseAendern
+class SeitenleisteGroesseAendern extends ZiehgriffBasis
 {
     // #region Eigenschaften
     static SPEICHER_SCHLUESSEL = 'erd_werkstatt_inspector_breite';
@@ -6122,7 +6401,6 @@ class SeitenleisteGroesseAendern
     static HOECHST_BREITE = 700;
     static TASTATUR_SCHRITT = 16;
 
-    ziehgriff = null;
     seitenleiste = null;
     gewuenschteBreite = SeitenleisteGroesseAendern.STANDARD_BREITE;
     rechterRandBeimStart = 0;
@@ -6138,22 +6416,20 @@ class SeitenleisteGroesseAendern
     // #region Konstruktoren
     constructor(ziehgriff, seitenleiste)
     {
+        super(ziehgriff, SeitenleisteGroesseAendern.SPEICHER_SCHLUESSEL, 'inspector-wird-gezogen');
         if (!ziehgriff || !seitenleiste) return;
 
-        this.ziehgriff = ziehgriff;
         this.seitenleiste = seitenleiste;
-
-        this.ziehgriff.addEventListener('pointerdown', (ereignis) => this.ziehenStarten(ereignis));
-        this.ziehgriff.addEventListener('pointermove', (ereignis) => this.ziehenBewegen(ereignis));
-        // wird nach pointerup und pointercancel ausgelöst, deckt also beide enden ab
-        this.ziehgriff.addEventListener('lostpointercapture', () => this.ziehenBeenden());
-        this.ziehgriff.addEventListener('dblclick', () => this.breiteZuruecksetzen());
-        this.ziehgriff.addEventListener('keydown', (ereignis) => this.tasteVerarbeiten(ereignis));
+        this.griffElement.addEventListener('keydown', (ereignis) => this.tasteVerarbeiten(ereignis));
         // beim verkleinern des fensters darf die leiste nicht breiter als die hälfte bleiben
         window.addEventListener('resize', () => this.breiteAnwenden());
 
         // ohne gespeicherten wert bleibt die standardbreite aus dem css
-        if (this.breiteLaden()) this.breiteAnwenden();
+        const gespeicherteBreite = this.wertLaden();
+        if (gespeicherteBreite === null) return;
+
+        this.gewuenschteBreite = gespeicherteBreite;
+        this.breiteAnwenden();
     }
     // #endregion
 
@@ -6175,8 +6451,8 @@ class SeitenleisteGroesseAendern
         const angewandteBreite = this.breite;
         // als css-variable, damit die klasse collapsed mit width: 0 weiterhin greift
         this.seitenleiste.style.setProperty('--inspector-breite', `${angewandteBreite}px`);
-        this.ziehgriff.setAttribute('aria-valuenow', String(angewandteBreite));
-        this.ziehgriff.setAttribute('aria-valuemax', String(this.hoechstBreiteBerechnen()));
+        this.griffElement.setAttribute('aria-valuenow', String(angewandteBreite));
+        this.griffElement.setAttribute('aria-valuemax', String(this.hoechstBreiteBerechnen()));
     }
 
     breiteSetzen(neueBreite)
@@ -6185,70 +6461,25 @@ class SeitenleisteGroesseAendern
         this.breiteAnwenden();
     }
 
-    breiteLaden()
+    ziehenBeginnen(ereignis)
     {
-        let gespeicherterWert = null;
-        try
-        {
-            gespeicherterWert = localStorage.getItem(SeitenleisteGroesseAendern.SPEICHER_SCHLUESSEL);
-        }
-        catch (fehler)
-        {
-            console.warn(`Seitenleistenbreite konnte nicht geladen werden: ${fehler.message}!`);
-            return false;
-        }
-
-        if (gespeicherterWert === null) return false;
-
-        const geleseneBreite = Number.parseInt(gespeicherterWert, 10);
-        if (Number.isNaN(geleseneBreite)) return false;
-
-        this.gewuenschteBreite = geleseneBreite;
-        return true;
-    }
-
-    breiteSpeichern()
-    {
-        try
-        {
-            localStorage.setItem(SeitenleisteGroesseAendern.SPEICHER_SCHLUESSEL, String(this.gewuenschteBreite));
-        }
-        catch (fehler)
-        {
-            console.warn(`Seitenleistenbreite konnte nicht gespeichert werden: ${fehler.message}!`);
-        }
-    }
-
-    breiteZuruecksetzen()
-    {
-        this.breiteSetzen(SeitenleisteGroesseAendern.STANDARD_BREITE);
-        this.breiteSpeichern();
-    }
-
-    ziehenStarten(ereignis)
-    {
-        if (ereignis.button !== 0) return;
-
-        ereignis.preventDefault();
         // rechter rand bleibt beim ziehen fest, die breite ergibt sich aus dem abstand zum mauszeiger
         this.rechterRandBeimStart = this.seitenleiste.getBoundingClientRect().right;
-        this.ziehgriff.setPointerCapture(ereignis.pointerId);
-        document.body.classList.add('inspector-wird-gezogen');
     }
 
-    ziehenBewegen(ereignis)
+    ziehenAnwenden(ereignis)
     {
-        if (!this.ziehgriff.hasPointerCapture(ereignis.pointerId)) return;
-
         this.breiteSetzen(this.rechterRandBeimStart - ereignis.clientX);
     }
 
-    ziehenBeenden()
+    zuruecksetzen()
     {
-        if (!document.body.classList.contains('inspector-wird-gezogen')) return;
+        this.breiteSetzen(SeitenleisteGroesseAendern.STANDARD_BREITE);
+    }
 
-        document.body.classList.remove('inspector-wird-gezogen');
-        this.breiteSpeichern();
+    wertHolen()
+    {
+        return this.gewuenschteBreite;
     }
 
     tasteVerarbeiten(ereignis)
@@ -6263,13 +6494,98 @@ class SeitenleisteGroesseAendern
         // verhindert, dass die globalen tastenkürzel die taste zusätzlich auswerten
         ereignis.stopPropagation();
         this.breiteSetzen(this.breite + aenderung);
-        this.breiteSpeichern();
+        this.wertSpeichern();
+    }
+    // #endregion
+}
+
+// --- js/ui/LegendeGroesseAendern.js ---
+// macht die krähenfuß-legende über einen griff in der oberen linken ecke größer oder kleiner
+// die skalierung wird im browser gespeichert, doppelklick auf den griff setzt sie auf 100 % zurück
+class LegendeGroesseAendern extends ZiehgriffBasis
+{
+    // #region Eigenschaften
+    static SPEICHER_SCHLUESSEL = 'erd_werkstatt_legende_skalierung';
+    static STANDARD_SKALIERUNG = 1;
+    static MINDEST_SKALIERUNG = 0.7;
+    static HOECHST_SKALIERUNG = 1.8;
+
+    legende = null;
+    skalierung = LegendeGroesseAendern.STANDARD_SKALIERUNG;
+    skalierungBeimStart = LegendeGroesseAendern.STANDARD_SKALIERUNG;
+    breiteBeimStart = 0;
+    startX = 0;
+    startY = 0;
+    // #endregion
+
+    // #region Assessoren/Modifikatoren
+    // #endregion
+
+    // #region Konstruktoren
+    constructor(legende)
+    {
+        // die legende selbst nimmt die zeigerereignisse an, weil ihr inhalt bei jedem rendern neu erzeugt wird
+        super(legende, LegendeGroesseAendern.SPEICHER_SCHLUESSEL, 'legende-wird-gezogen');
+        if (!legende) return;
+
+        this.legende = legende;
+
+        const gespeicherteSkalierung = this.wertLaden();
+        if (gespeicherteSkalierung === null) return;
+
+        this.skalierungSetzen(gespeicherteSkalierung);
+    }
+    // #endregion
+
+    // #region Methoden
+    zielPruefen(ereignis)
+    {
+        if (!(ereignis.target instanceof Element)) return false;
+
+        return ereignis.target.closest('.legende-groesse-griff') !== null;
+    }
+
+    skalierungSetzen(neueSkalierung)
+    {
+        const begrenzteSkalierung = Math.min(LegendeGroesseAendern.HOECHST_SKALIERUNG, Math.max(LegendeGroesseAendern.MINDEST_SKALIERUNG, neueSkalierung));
+        this.skalierung = Math.round(begrenzteSkalierung * 100) / 100;
+        this.legende.style.setProperty('--legende-skalierung', String(this.skalierung));
+    }
+
+    ziehenBeginnen(ereignis)
+    {
+        this.startX = ereignis.clientX;
+        this.startY = ereignis.clientY;
+        this.skalierungBeimStart = this.skalierung;
+        // offsetWidth ist ungeskaliert, deshalb mit der aktuellen skalierung multiplizieren
+        this.breiteBeimStart = this.legende.offsetWidth * this.skalierung;
+    }
+
+    ziehenAnwenden(ereignis)
+    {
+        if (this.breiteBeimStart <= 0) return;
+
+        // legende hängt unten rechts, ziehen nach links oder oben macht sie größer
+        const zuwachs = ((this.startX - ereignis.clientX) + (this.startY - ereignis.clientY)) / 2;
+        const neueBreite = this.breiteBeimStart + zuwachs;
+        this.skalierungSetzen(this.skalierungBeimStart * neueBreite / this.breiteBeimStart);
+    }
+
+    zuruecksetzen()
+    {
+        this.skalierungSetzen(LegendeGroesseAendern.STANDARD_SKALIERUNG);
+    }
+
+    wertHolen()
+    {
+        return this.skalierung;
     }
     // #endregion
 }
 
 // --- js/ui/app.js ---
 // Main Application Controller: State store, Pan/Zoom, Drag-and-Drop, Exports, Shortcuts
+
 
 
 
@@ -6356,6 +6672,8 @@ function initErdApp() {
 
   // seitenleiste per ziehgriff in der breite veränderbar machen
   new SeitenleisteGroesseAendern(document.getElementById('inspector-resizer'), els.inspector);
+  // legende per eckgriff vergrößern oder verkleinern
+  new LegendeGroesseAendern(els.legendOverlay);
 
   // Populate built-in classroom examples menu
   if (els.examplesMenu) {
@@ -6665,6 +6983,8 @@ function initErdApp() {
       renderEdgesOnly();
     },
     onStartTableDrag,
+    onTabellenBreiteZiehenStarten: tabellenBreiteZiehenStarten,
+    onTabellenBreiteZuruecksetzen: tabellenBreiteZuruecksetzen,
     onStartPortDrag,
     onFinishPortDrag,
     onPortClick,
@@ -6732,6 +7052,74 @@ function initErdApp() {
       moved: false,
     };
     renderAll();
+  }
+
+  // tabellenbreite ändern, läuft wie das verschieben über dragState und die fenster-mausereignisse
+  function tabellenBreiteZiehenStarten(tabellenId, ereignis)
+  {
+      const tabelle = findTable(state, tabellenId);
+      if (!tabelle) return;
+      const karte = els.tablesLayer.querySelector(`[data-table-id="${tabellenId}"]`);
+      if (!karte) return;
+
+      dragState = {
+          type: 'tabellenBreite',
+          tableId: tabellenId,
+          snapshot: deepClone(state),
+          startClientX: ereignis.clientX,
+          origWidth: karte.offsetWidth,
+          moved: false,
+      };
+
+      // nur bei geänderter auswahl neu zeichnen, sonst würde der griff unter der maus ersetzt
+      if (uiState.selectedTableId === tabellenId && uiState.selectedRelationId === null) return;
+      uiState.selectedTableId = tabellenId;
+      uiState.selectedRelationId = null;
+      renderAll();
+  }
+
+  function tabellenBreiteZiehenBewegen(ereignis)
+  {
+      const tabelle = findTable(state, dragState.tableId);
+      if (!tabelle) return;
+
+      const verschiebung = (ereignis.clientX - dragState.startClientX) / state.viewport.zoom;
+      if (Math.abs(verschiebung) > 2) dragState.moved = true;
+      if (!dragState.moved) return;
+
+      // auf das 8er-raster wie beim verschieben, damit kanten sauber ausgerichtet bleiben
+      const gerasterteBreite = Math.round((dragState.origWidth + verschiebung) / 8) * 8;
+      tabelle.width = Math.min(TABELLEN_HOECHST_BREITE, Math.max(TABELLEN_MINDEST_BREITE, gerasterteBreite));
+
+      const karte = els.tablesLayer.querySelector(`[data-table-id="${tabelle.id}"]`);
+      if (karte)
+      {
+          karte.style.width = `${tabelle.width}px`;
+          karte.classList.add('feste-breite');
+      }
+      renderEdgesOnly();
+  }
+
+  function tabellenBreiteZiehenBeenden()
+  {
+      if (dragState.moved)
+      {
+          history.push(dragState.snapshot);
+          saveToStorage();
+          updateToolbarStates();
+      }
+      dragState = null;
+  }
+
+  function tabellenBreiteZuruecksetzen(tabellenId)
+  {
+      const tabelle = findTable(state, tabellenId);
+      if (!tabelle || !Number.isFinite(tabelle.width)) return;
+
+      commitChange(() =>
+      {
+          tabelle.width = null;
+      });
   }
 
   // Port Dragging for Crow's Foot Connections
@@ -6872,6 +7260,8 @@ function initErdApp() {
       renderEdgesOnly();
     } else if (dragState.type === 'port') {
       renderDraftEdge(els.edgesSvg, dragState.startWorld, screenToWorld(e.clientX, e.clientY));
+    } else if (dragState.type === 'tabellenBreite') {
+      tabellenBreiteZiehenBewegen(e);
     }
   });
 
@@ -6888,6 +7278,8 @@ function initErdApp() {
         updateToolbarStates();
       }
       dragState = null;
+    } else if (dragState.type === 'tabellenBreite') {
+      tabellenBreiteZiehenBeenden();
     } else if (dragState.type === 'port') {
       const targetRow = document.elementFromPoint(e.clientX, e.clientY)?.closest('.column-row');
       const targetCard = targetRow?.closest('.table-card');

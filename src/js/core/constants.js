@@ -109,6 +109,9 @@ export const RELATION_PRESETS = [
 ];
 
 export const DEFAULT_TABLE_WIDTH = 340;
+// grenzen für die per ziehgriff eingestellte tabellenbreite
+export const TABELLEN_MINDEST_BREITE = 300;
+export const TABELLEN_HOECHST_BREITE = 800;
 export const TABLE_HEADER_HEIGHT = 42;
 export const COLUMN_ROW_HEIGHT = 34;
 export const TABLE_FOOTER_HEIGHT = 34;

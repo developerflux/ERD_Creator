@@ -1,7 +1,9 @@
 // macht die rechte seitenleiste per ziehgriff in der breite veränderbar und merkt sich die breite im browser
 // doppelklick auf den ziehgriff setzt die standardbreite zurück
 
-export class SeitenleisteGroesseAendern
+import { ZiehgriffBasis } from './ZiehgriffBasis.js';
+
+export class SeitenleisteGroesseAendern extends ZiehgriffBasis
 {
     // #region Eigenschaften
     static SPEICHER_SCHLUESSEL = 'erd_werkstatt_inspector_breite';
@@ -10,7 +12,6 @@ export class SeitenleisteGroesseAendern
     static HOECHST_BREITE = 700;
     static TASTATUR_SCHRITT = 16;
 
-    ziehgriff = null;
     seitenleiste = null;
     gewuenschteBreite = SeitenleisteGroesseAendern.STANDARD_BREITE;
     rechterRandBeimStart = 0;
@@ -26,22 +27,20 @@ export class SeitenleisteGroesseAendern
     // #region Konstruktoren
     constructor(ziehgriff, seitenleiste)
     {
+        super(ziehgriff, SeitenleisteGroesseAendern.SPEICHER_SCHLUESSEL, 'inspector-wird-gezogen');
         if (!ziehgriff || !seitenleiste) return;
 
-        this.ziehgriff = ziehgriff;
         this.seitenleiste = seitenleiste;
-
-        this.ziehgriff.addEventListener('pointerdown', (ereignis) => this.ziehenStarten(ereignis));
-        this.ziehgriff.addEventListener('pointermove', (ereignis) => this.ziehenBewegen(ereignis));
-        // wird nach pointerup und pointercancel ausgelöst, deckt also beide enden ab
-        this.ziehgriff.addEventListener('lostpointercapture', () => this.ziehenBeenden());
-        this.ziehgriff.addEventListener('dblclick', () => this.breiteZuruecksetzen());
-        this.ziehgriff.addEventListener('keydown', (ereignis) => this.tasteVerarbeiten(ereignis));
+        this.griffElement.addEventListener('keydown', (ereignis) => this.tasteVerarbeiten(ereignis));
         // beim verkleinern des fensters darf die leiste nicht breiter als die hälfte bleiben
         window.addEventListener('resize', () => this.breiteAnwenden());
 
         // ohne gespeicherten wert bleibt die standardbreite aus dem css
-        if (this.breiteLaden()) this.breiteAnwenden();
+        const gespeicherteBreite = this.wertLaden();
+        if (gespeicherteBreite === null) return;
+
+        this.gewuenschteBreite = gespeicherteBreite;
+        this.breiteAnwenden();
     }
     // #endregion
 
@@ -63,8 +62,8 @@ export class SeitenleisteGroesseAendern
         const angewandteBreite = this.breite;
         // als css-variable, damit die klasse collapsed mit width: 0 weiterhin greift
         this.seitenleiste.style.setProperty('--inspector-breite', `${angewandteBreite}px`);
-        this.ziehgriff.setAttribute('aria-valuenow', String(angewandteBreite));
-        this.ziehgriff.setAttribute('aria-valuemax', String(this.hoechstBreiteBerechnen()));
+        this.griffElement.setAttribute('aria-valuenow', String(angewandteBreite));
+        this.griffElement.setAttribute('aria-valuemax', String(this.hoechstBreiteBerechnen()));
     }
 
     breiteSetzen(neueBreite)
@@ -73,70 +72,25 @@ export class SeitenleisteGroesseAendern
         this.breiteAnwenden();
     }
 
-    breiteLaden()
+    ziehenBeginnen(ereignis)
     {
-        let gespeicherterWert = null;
-        try
-        {
-            gespeicherterWert = localStorage.getItem(SeitenleisteGroesseAendern.SPEICHER_SCHLUESSEL);
-        }
-        catch (fehler)
-        {
-            console.warn(`Seitenleistenbreite konnte nicht geladen werden: ${fehler.message}!`);
-            return false;
-        }
-
-        if (gespeicherterWert === null) return false;
-
-        const geleseneBreite = Number.parseInt(gespeicherterWert, 10);
-        if (Number.isNaN(geleseneBreite)) return false;
-
-        this.gewuenschteBreite = geleseneBreite;
-        return true;
-    }
-
-    breiteSpeichern()
-    {
-        try
-        {
-            localStorage.setItem(SeitenleisteGroesseAendern.SPEICHER_SCHLUESSEL, String(this.gewuenschteBreite));
-        }
-        catch (fehler)
-        {
-            console.warn(`Seitenleistenbreite konnte nicht gespeichert werden: ${fehler.message}!`);
-        }
-    }
-
-    breiteZuruecksetzen()
-    {
-        this.breiteSetzen(SeitenleisteGroesseAendern.STANDARD_BREITE);
-        this.breiteSpeichern();
-    }
-
-    ziehenStarten(ereignis)
-    {
-        if (ereignis.button !== 0) return;
-
-        ereignis.preventDefault();
         // rechter rand bleibt beim ziehen fest, die breite ergibt sich aus dem abstand zum mauszeiger
         this.rechterRandBeimStart = this.seitenleiste.getBoundingClientRect().right;
-        this.ziehgriff.setPointerCapture(ereignis.pointerId);
-        document.body.classList.add('inspector-wird-gezogen');
     }
 
-    ziehenBewegen(ereignis)
+    ziehenAnwenden(ereignis)
     {
-        if (!this.ziehgriff.hasPointerCapture(ereignis.pointerId)) return;
-
         this.breiteSetzen(this.rechterRandBeimStart - ereignis.clientX);
     }
 
-    ziehenBeenden()
+    zuruecksetzen()
     {
-        if (!document.body.classList.contains('inspector-wird-gezogen')) return;
+        this.breiteSetzen(SeitenleisteGroesseAendern.STANDARD_BREITE);
+    }
 
-        document.body.classList.remove('inspector-wird-gezogen');
-        this.breiteSpeichern();
+    wertHolen()
+    {
+        return this.gewuenschteBreite;
     }
 
     tasteVerarbeiten(ereignis)
@@ -151,7 +105,7 @@ export class SeitenleisteGroesseAendern
         // verhindert, dass die globalen tastenkürzel die taste zusätzlich auswerten
         ereignis.stopPropagation();
         this.breiteSetzen(this.breite + aenderung);
-        this.breiteSpeichern();
+        this.wertSpeichern();
     }
     // #endregion
 }

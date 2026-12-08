@@ -147,6 +147,36 @@
   transition: box-shadow 0.14s, border-color 0.14s;
 }
 
+/* per ziehgriff eingestellte breite, die obergrenze aus .table-card gilt dann nicht mehr */
+.table-card.feste-breite {
+    max-width: none;
+}
+
+/* griff unten rechts zum ändern der tabellenbreite */
+.tabellen-breiten-griff {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 16px;
+    height: 16px;
+    cursor: ew-resize;
+    z-index: 3;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+    /* zwei schräge striche als typisches größen-symbol */
+    background: linear-gradient(135deg, transparent 45%, var(--text-muted) 45%, var(--text-muted) 52%, transparent 52%, transparent 68%, var(--text-muted) 68%, var(--text-muted) 75%, transparent 75%);
+    border-bottom-right-radius: var(--table-radius);
+}
+
+.table-card:hover .tabellen-breiten-griff,
+.table-card.selected .tabellen-breiten-griff {
+    opacity: 1;
+}
+
+body.presentation-mode .tabellen-breiten-griff {
+    display: none;
+}
+
 .table-card.weak-entity {
   outline: 2px solid var(--border-table);
   outline-offset: 3px;
@@ -651,6 +681,35 @@ body.presentation-mode .table-footer-bar {
   box-shadow: var(--shadow-md);
   padding: 10px 12px;
   min-width: 235px;
+  /* skalierung kommt vom eckgriff, unten rechts bleibt dabei fest */
+  transform: scale(var(--legende-skalierung, 1));
+  transform-origin: bottom right;
+}
+
+/* griff oben links an der legende */
+.legende-groesse-griff {
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    width: 14px;
+    height: 14px;
+    cursor: nwse-resize;
+    border-top: 3px solid var(--accent);
+    border-left: 3px solid var(--accent);
+    border-top-left-radius: 10px;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+    touch-action: none;
+}
+
+.canvas-legend:hover .legende-groesse-griff,
+body.legende-wird-gezogen .legende-groesse-griff {
+    opacity: 1;
+}
+
+body.legende-wird-gezogen {
+    cursor: nwse-resize;
+    user-select: none;
 }
 
 .canvas-legend-title {
