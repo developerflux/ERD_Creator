@@ -29,6 +29,7 @@ const JS_FILES = [
   'js/ui/inspector.js',
   'js/ui/canvas.js',
   'js/ui/modals.js',
+  'js/ui/SeitenleisteGroesseAendern.js',
   'js/ui/app.js',
 ];
 

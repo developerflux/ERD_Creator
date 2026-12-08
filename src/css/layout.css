@@ -255,9 +255,10 @@
 
 /* Right Inspector Sidebar */
 .inspector {
-  width: 335px;
-  min-width: 295px;
-  max-width: 420px;
+  /* breite kommt aus dem ziehgriff, 335px ist der standard */
+  width: var(--inspector-breite, 335px);
+  min-width: 260px;
+  max-width: min(700px, 50vw);
   background: var(--bg-surface);
   border-left: 1px solid var(--border-subtle);
   display: flex;
@@ -502,6 +503,56 @@
   flex-wrap: wrap;
 }
 
+/* ziehgriff links an der seitenleiste */
+.inspector-resizer {
+    position: relative;
+    flex-shrink: 0;
+    width: 8px;
+    /* überlappt die kante, damit der griff kein eigener spalt im layout ist */
+    margin-left: -4px;
+    margin-right: -4px;
+    cursor: col-resize;
+    z-index: 31;
+    touch-action: none;
+}
+
+.inspector-resizer::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 3px;
+    width: 2px;
+    background: transparent;
+    transition: background 0.12s ease;
+}
+
+.inspector-resizer:hover::after,
+.inspector-resizer:focus-visible::after,
+body.inspector-wird-gezogen .inspector-resizer::after {
+    background: var(--accent);
+}
+
+.inspector-resizer:focus-visible {
+    outline: none;
+}
+
+/* ohne sichtbare seitenleiste gibt es nichts zu ziehen */
+.workspace:has(.inspector.collapsed) .inspector-resizer,
+body.presentation-mode .inspector-resizer {
+    display: none;
+}
+
+/* während des ziehens keine animation und keine textauswahl, sonst ruckelt es */
+body.inspector-wird-gezogen {
+    cursor: col-resize;
+    user-select: none;
+}
+
+body.inspector-wird-gezogen .inspector {
+    transition: none;
+}
+
 /* Presentation Mode */
 body.presentation-mode .topbar,
 body.presentation-mode .inspector {
@@ -616,6 +667,11 @@ body.presentation-mode .inspector {
 }
 
 @media (max-width: 780px) {
+  /* auf schmalen bildschirmen liegt die leiste über der zeichenfläche, ziehen ergibt dort keinen sinn */
+  .inspector-resizer {
+    display: none;
+  }
+
   .inspector {
     position: absolute;
     right: 0;

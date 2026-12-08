@@ -31,6 +31,7 @@ import {
   renderLegendOverlay,
 } from './canvas.js';
 import { renderInspector } from './inspector.js';
+import { SeitenleisteGroesseAendern } from './SeitenleisteGroesseAendern.js';
 import { openHelpModal, openQuickImportModal } from './modals.js';
 import { renderTableCardsLayer } from './table-card.js';
 
@@ -107,6 +108,9 @@ export function initErdApp() {
   if (els.datatypeList) {
     els.datatypeList.innerHTML = DATA_TYPE_PRESETS.map((t) => `<option value="${t}"></option>`).join('');
   }
+
+  // seitenleiste per ziehgriff in der breite veränderbar machen
+  new SeitenleisteGroesseAendern(document.getElementById('inspector-resizer'), els.inspector);
 
   // Populate built-in classroom examples menu
   if (els.examplesMenu) {
